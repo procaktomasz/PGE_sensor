@@ -1,5 +1,6 @@
 """Exercise the real API parser with synthetic responses; never contact PGE."""
 import importlib.util
+from datetime import date
 from pathlib import Path
 import sys
 import types
@@ -94,6 +95,31 @@ class ApiTests(unittest.TestCase):
         data,_ = self.run_parser([doc])
         self.assertEqual(data.invoice_amount,50)
         self.assertIsNone(data.current_payment)
+
+    def test_due_date_skips_online_paid_document_with_remaining_amount(self):
+        unpaid = document(creation="2031-04-04", ppm=False, prosument=False)
+        unpaid.update(documentId="test-unpaid", paymentDueDate="2031-04-28 00:00:00.000",
+                      amountToPay=37)
+        online_paid = document(creation="2031-03-04", ppm=False, prosument=False)
+        online_paid.update(documentId="test-online-paid", paymentDueDate="2031-03-28 00:00:00.000",
+                           paymentStatus="ONLINE_PAID", amountToPay=19)
+
+        data, _ = self.run_parser([unpaid, online_paid])
+
+        self.assertEqual(data.due_date, date(2031, 4, 28))
+        self.assertEqual((data.amount, data.current_payment), (123.45, 37))
+
+    def test_due_date_falls_back_to_latest_document_when_all_are_paid(self):
+        latest = document(creation="2031-04-04", ppm=False, prosument=False)
+        latest.update(documentId="test-latest", paymentDueDate="2031-04-28 00:00:00.000",
+                      paymentStatus="PAID", amountToPay=0)
+        online_paid = document(creation="2031-03-04", ppm=False, prosument=False)
+        online_paid.update(documentId="test-online-paid", paymentDueDate="2031-03-28 00:00:00.000",
+                           paymentStatus="ONLINE_PAID", amountToPay=19)
+
+        data, _ = self.run_parser([latest, online_paid])
+
+        self.assertEqual(data.due_date, date(2031, 4, 28))
 
     def test_bank_failure_preserves_other_data(self):
         data,_ = self.run_parser([document()],bank_error=True)

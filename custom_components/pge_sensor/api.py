@@ -119,10 +119,11 @@ class PgeScraper:
         # Get latest document/invoice to find due date
         documents = self._get_documents(account_id)
         
-        # Filter for documents that actually need to be paid
+        # An online-paid document can still report a positive amountToPay.
         unpaid_docs = [
-            doc for doc in documents 
-            if (doc.get("amountToPay") or 0.0) > 0 or doc.get("paymentStatus") != "PAID"
+            doc for doc in documents
+            if doc.get("paymentStatus") != "ONLINE_PAID"
+            and ((doc.get("amountToPay") or 0.0) > 0 or doc.get("paymentStatus") != "PAID")
         ]
 
         def parse_date(date_str: str) -> datetime:

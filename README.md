@@ -23,7 +23,7 @@ Identyfikatory istniejących encji nie są zmieniane podczas aktualizacji.
 | Sufiks ID | Nazwa | Opis | Wartość |
 |-----------|-------|------|---------|
 | `saldo` | PGE Saldo | Kwota pozostała do zapłaty. W atrybutach m.in. data i status płatności, numer faktury. | PLN |
-| `termin_platnosci` | PGE Termin płatności | Data, do której należy opłacić rachunek. | data |
+| `termin_platnosci` | PGE Termin płatności | Najwcześniejszy termin dokumentu do zapłaty. Dokumenty oznaczone jako opłacone online nie są brane pod uwagę przy tym wyborze. Gdy nie ma dokumentu do zapłaty, sensor pokazuje termin z najnowszego dokumentu, jeśli jest dostępny. | data |
 | `kwota_faktury` | PGE Kwota ostatniego dokumentu płatności | Kwota najnowszego dokumentu płatności (faktury lub prognozy). | PLN |
 | `biezaca_platnosc` | PGE Bieżąca płatność | Kwota do zapłaty wyłącznie za najnowszy dokument. | PLN |
 | `actual_invoice_amount` | PGE Kwota rzeczywistej faktury rozliczeniowej | Kwota najnowszej faktury rzeczywistej (nie prognozy). | PLN |
